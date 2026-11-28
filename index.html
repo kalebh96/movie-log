@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Movie Theater Log</title>
+<meta name="theme-color" content="#b3202a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Movie Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#fbf7f2;--card:#ffffff;--ink:#241a1a;--mute:#7a6d6d;--line:#e8dfd6;--accent:#b3202a;--star:#e6a100;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16110f;--card:#221a18;--ink:#f3ebe6;--mute:#a89a94;--line:#3a2e2b;--accent:#e5484d;--star:#f5b82e}}
+:root[data-theme="dark"]{--bg:#16110f;--card:#221a18;--ink:#f3ebe6;--mute:#a89a94;--line:#3a2e2b;--accent:#e5484d;--star:#f5b82e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;overflow-x:hidden;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:600px;margin:0 auto;padding:14px 12px 40px;width:100%}
+h1{font-size:1.45rem;margin:0 0 12px}
+h2{font-size:1.05rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-width:0}
+.stat b{display:block;font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mute{color:var(--mute);font-size:.9rem}
+label,.lbl{display:block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+input,select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:42px;text-align:left}
+.card{min-width:0}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+#stars{display:flex;max-width:290px;margin:2px 0 10px}
+.s{position:relative;display:inline-block;width:28px;height:30px;font-size:28px;line-height:30px;text-align:center;background:linear-gradient(90deg,var(--star) var(--p,0%),var(--line) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.s button{position:absolute;top:0;height:100%;width:50%;background:none;border:0;padding:0;cursor:pointer}
+.s .a{left:0}
+.s .b{right:0}
+#stars .s{flex:1 1 0;width:auto;min-width:0;font-size:min(28px,calc((100vw - 56px) / 10))}
+.num{font-size:.9rem;color:var(--mute)}
+#yr{width:auto;margin:0 0 12px}
+.ygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ygrid div{background:var(--bg);border-radius:10px;padding:8px 10px;min-width:0}
+.ygrid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.months{display:flex;gap:4px;height:80px;margin-top:12px}
+.mc{flex:1;display:flex;flex-direction:column;font-size:.7rem;color:var(--mute);text-align:center}
+.mw{flex:1;position:relative}
+.mw i{position:absolute;left:0;right:0;bottom:0;background:var(--accent);border-radius:3px 3px 0 0}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:1rem;margin-bottom:12px}
+.chk input{width:auto;margin:0;transform:scale(1.3)}
+.badge{display:inline-block;font-size:.75rem;font-weight:600;color:#fff;background:var(--accent);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.stars{display:flex;align-items:center;gap:8px;margin-top:6px}
+.stars .row10{display:flex}
+.stars .s{width:16px;height:18px;font-size:16px;line-height:18px}
+
+button{font:inherit;cursor:pointer}
+.primary{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.ghost{background:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-left:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin:14px 0 10px}
+.bar input,.bar select{margin:0}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.acts{margin-top:6px}
+.link{background:none;border:0;color:var(--accent);padding:4px 10px 4px 0;font-size:.9rem}
+.empty{text-align:center;padding:28px 8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎬 Movie Theater Log</h1>
+  <div class="stats" id="stats"></div>
+  <section class="card" id="ys" hidden>
+    <div class="top"><h2>Yearly stats</h2><select id="yr" aria-label="Year"></select></div>
+    <div id="ybody"></div>
+  </section>
+
+  <form id="f" class="card">
+    <h2 id="ft">Add a visit</h2>
+    <label>Movie title<input id="t" required maxlength="120" autocomplete="off"></label>
+    <div class="row">
+      <label>Date<input id="d" type="date" required></label>
+      <label>Location<input id="l" list="locs" required maxlength="80" placeholder="e.g. AMC Downtown" autocomplete="off"></label>
+    </div>
+    <datalist id="locs"></datalist>
+    <label>Genre <span class="mute">(optional)</span><select id="g"><option value="">–</option><option>Action</option><option>Adventure</option><option>Animation</option><option>Comedy</option><option>Crime</option><option>Documentary</option><option>Drama</option><option>Family</option><option>Fantasy</option><option>Horror</option><option>Musical</option><option>Mystery</option><option>Romance</option><option>Sci-Fi</option><option>Thriller</option><option>War</option><option>Western</option><option>Other</option></select></label>
+    <label>Went with <span class="mute">(optional, leave blank if solo)</span><input id="w" maxlength="80" placeholder="e.g. Sam, or Sam &amp; Alex" list="pals" autocomplete="off"></label>
+    <datalist id="pals"></datalist>
+    <label class="chk"><input type="checkbox" id="mm"> Marcus Mystery Movie</label>
+    <label class="chk"><input type="checkbox" id="se"> Marcus Secret Event</label>
+    <div class="lbl">Rating <b id="rv"></b></div>
+    <div id="stars" role="group" aria-label="Rating"></div>
+    <div><button class="primary" id="sb">Add to log</button><button type="button" class="ghost" id="cx" hidden>Cancel</button></div>
+    <p id="msg" class="mute" role="status"></p>
+  </form>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search titles, theaters or people" aria-label="Search">
+    <select id="s" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="top">Top rated</option></select>
+  </div>
+  <div id="list"><p class="mute empty">Loading your log…</p></div>
+  <section class="card" id="bk">
+    <h2>Backup</h2>
+    <p class="mute">Your log is stored on this device. Save a backup file now and then, or use it to move your log to a new phone.</p>
+    <div><button type="button" class="primary" id="ex">Save backup</button><button type="button" class="ghost" id="im">Restore backup</button></div>
+    <input id="imf" type="file" accept="application/json,.json" hidden>
+    <p id="bmsg" class="mute" role="status"></p>
+  </section>
+  <p id="foot" class="mute"></p>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const h = (t, a = {}, ...k) => {
+  const e = document.createElement(t);
+  for (const [x, v] of Object.entries(a)) {
+    if (x === "class") e.className = v;
+    else if (x === "onclick") e.onclick = v;
+    else e.setAttribute(x, v);
+  }
+  k.flat().forEach(c => e.append(c));
+  return e;
+};
+const LS = "movie-theater-log-v1";
+const uid = () => "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const bsay = t => { $("#bmsg").textContent = t; };
+let items = [], rating = 0, editing = null;
+
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const fmt = d => { const [y, m, n] = d.split("-").map(Number); return new Date(y, m - 1, n).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
+const ten = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const fill = (n, r) => Math.max(0, Math.min(1, r - (n - 1))) * 100 + "%";
+const star = (n, r) => { const s = h("span", { class: "s" }, "★"); s.style.setProperty("--p", fill(n, r)); return s; };
+const val = i => i.v === 2 ? i.rating : i.rating * 2;
+const starText = r => h("div", { class: "stars", "aria-label": r + " out of 10" }, h("div", { class: "row10" }, ...ten.map(n => star(n, r))), h("span", { class: "num" }, r + "/10"));
+const say = t => { $("#msg").textContent = t; };
+
+function loadLocal() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } }
+function saveLocal() {
+  try { localStorage.setItem(LS, JSON.stringify(items)); return true; }
+  catch (e) { say("Couldn’t save on this device. Storage may be full or blocked."); return false; }
+}
+
+function drawStars() {
+  $("#stars").replaceChildren(...ten.map(n => {
+    const s = star(n, rating);
+    const mk = (cls, v) => h("button", { type: "button", class: cls, "aria-label": v + " out of 10", onclick: () => { rating = v; drawStars(); } });
+    s.append(mk("a", n - 0.5), mk("b", n));
+    return s;
+  }));
+  $("#rv").textContent = rating ? rating + " / 10" : "";
+}
+
+function resetForm() {
+  editing = null; rating = 0;
+  $("#f").reset(); $("#d").value = today();
+  $("#ft").textContent = "Add a visit"; $("#sb").textContent = "Add to log"; $("#cx").hidden = true;
+  drawStars();
+}
+
+function edit(i) {
+  editing = i.id; rating = val(i);
+  $("#t").value = i.title; $("#d").value = i.date; $("#l").value = i.location; $("#w").value = i.pal || ""; $("#mm").checked = !!i.mm; $("#se").checked = !!i.se; $("#g").value = i.genre || "";
+  $("#ft").textContent = "Edit visit"; $("#sb").textContent = "Save changes"; $("#cx").hidden = false;
+  drawStars(); say(""); $("#f").scrollIntoView({ behavior: "smooth" });
+}
+
+function remove(i) {
+  items = items.filter(x => x.id !== i.id);
+  if (saveLocal()) { render(); if (editing === i.id) resetForm(); }
+}
+
+$("#f").onsubmit = e => {
+  e.preventDefault();
+  if (!rating) { say("Pick a star rating first."); return; }
+  const rec = { title: $("#t").value.trim(), date: $("#d").value, location: $("#l").value.trim(), pal: $("#w").value.trim(), mm: $("#mm").checked, se: $("#se").checked, genre: $("#g").value, rating, v: 2 };
+  if (editing) items = items.map(i => i.id === editing ? { ...i, ...rec } : i);
+  else items.push({ ...rec, id: uid(), created: Date.now() });
+  if (saveLocal()) { render(); resetForm(); say("Saved ✓"); }
+};
+$("#cx").onclick = () => { resetForm(); say(""); };
+$("#q").oninput = render; $("#s").onchange = render;
+$("#yr").onchange = () => { yearSel = $("#yr").value; renderYear(); };
+
+let yearSel = null;
+const tally = arr => { const c = {}; arr.forEach(k => c[k] = (c[k] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
+
+function renderYear() {
+  const years = [...new Set(items.map(i => i.date.slice(0, 4)))].sort().reverse();
+  $("#ys").hidden = !years.length;
+  if (!years.length) return;
+  const cy = String(new Date().getFullYear());
+  if (!years.includes(yearSel)) yearSel = years.includes(cy) ? cy : years[0];
+  $("#yr").replaceChildren(...years.map(y => h("option", { value: y }, y)));
+  $("#yr").value = yearSel;
+  const ys = items.filter(i => i.date.startsWith(yearSel));
+  const n = ys.length;
+  const avg = (ys.reduce((a, i) => a + val(i), 0) / n).toFixed(1);
+  const loc = tally(ys.map(i => i.location));
+  const best = [...ys].sort((a, b) => val(b) - val(a) || b.date.localeCompare(a.date))[0];
+  const withOthers = ys.filter(i => i.pal).length;
+  const pals = tally(ys.flatMap(i => (i.pal || "").split(/,|&|\band\b/i).map(s => s.trim()).filter(Boolean)));
+  const months = Array(12).fill(0);
+  ys.forEach(i => months[+i.date.slice(5, 7) - 1]++);
+  const mx = Math.max(...months);
+  const cell = (k, v) => h("div", {}, h("span", { class: "mute" }, k), h("b", {}, v));
+  $("#ybody").replaceChildren(
+    h("div", { class: "ygrid" },
+      cell("Movies", String(n)),
+      cell("Avg rating", avg + "/10"),
+      cell("Top rated", best.title + " (" + val(best) + ")"),
+      cell("Top theater", loc ? loc[0] + " ×" + loc[1] : "–"),
+      cell("With others", withOthers + " (" + Math.round(withOthers / n * 100) + "%)"),
+      cell("Solo", String(n - withOthers)),
+      cell("Mystery movies", String(ys.filter(i => i.mm).length)),
+      cell("Secret events", String(ys.filter(i => i.se).length)),
+      cell("Top genre", (g => g ? g[0] + " ×" + g[1] : "–")(tally(ys.map(i => i.genre).filter(Boolean)))),
+      cell("Most often with", pals ? pals[0] + " ×" + pals[1] : "–")),
+    h("div", { class: "months", "aria-label": "Movies per month" }, ...months.map((c, m) => {
+      const bar = h("i"); bar.style.height = mx ? c / mx * 100 + "%" : "0%";
+      return h("div", { class: "mc", title: c + " movie" + (c === 1 ? "" : "s") }, h("div", { class: "mw" }, bar), "JFMAMJJASOND"[m]);
+    })));
+}
+
+function render() {
+  const n = items.length;
+  const avg = n ? (items.reduce((a, i) => a + val(i), 0) / n).toFixed(1) : "–";
+  const counts = {};
+  items.forEach(i => counts[i.location] = (counts[i.location] || 0) + 1);
+  const topLoc = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  $("#stats").replaceChildren(
+    ...[["Movies", n], ["Avg rating", n ? avg + "/10" : avg], ["Top theater", topLoc ? topLoc[0] : "–"]].map(([k, v]) =>
+      h("div", { class: "stat" }, h("span", { class: "mute" }, k), h("b", {}, String(v)))));
+  $("#locs").replaceChildren(...Object.keys(counts).map(l => h("option", { value: l })));
+  $("#pals").replaceChildren(...[...new Set(items.map(i => i.pal).filter(Boolean))].map(p => h("option", { value: p })));
+  renderYear();
+
+  const q = $("#q").value.trim().toLowerCase(), s = $("#s").value;
+  const v = items.filter(i => (i.title + " " + i.location + " " + (i.pal || "") + " " + (i.genre || "") + (i.mm ? " mystery marcus" : "") + (i.se ? " secret event marcus" : "")).toLowerCase().includes(q));
+  const byNew = (a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0);
+  v.sort(s === "old" ? (a, b) => -byNew(a, b) : s === "top" ? (a, b) => val(b) - val(a) || byNew(a, b) : byNew);
+
+  if (!v.length) {
+    $("#list").replaceChildren(h("p", { class: "mute empty" }, n ? "No matches." : "No movies logged yet. Add your first visit above."));
+    return;
+  }
+  $("#list").replaceChildren(...v.map(i => {
+    const del = h("button", { class: "link" }, "Delete");
+    let armed = false;
+    del.onclick = () => {
+      if (armed) { remove(i); return; }
+      armed = true; del.textContent = "Tap again to confirm";
+      setTimeout(() => { armed = false; del.textContent = "Delete"; }, 3000);
+    };
+    return h("article", { class: "card" },
+      h("strong", {}, i.title), i.mm ? h("span", { class: "badge" }, "Marcus Mystery") : "", i.se ? h("span", { class: "badge" }, "Marcus Secret Event") : "",
+      h("div", { class: "mute" }, fmt(i.date) + " · " + i.location + (i.genre ? " · " + i.genre : "") + (i.pal ? " · with " + i.pal : "")),
+      starText(val(i)),
+      h("div", { class: "acts" }, h("button", { class: "link", onclick: () => edit(i) }, "Edit"), del));
+  }));
+}
+
+async function exportLog() {
+  if (!items.length) { bsay("Nothing to back up yet."); return; }
+  const name = "movie-log-" + today() + ".json";
+  const file = new File([JSON.stringify({ app: "movie-theater-log", version: 1, exported: new Date().toISOString(), items }, null, 2)], name, { type: "application/json" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Movie log backup" }); bsay("Backup ready."); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const url = URL.createObjectURL(file);
+  const a = h("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  bsay("Backup saved to your downloads.");
+}
+
+async function importLog(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    const list = Array.isArray(d) ? d : d.items;
+    if (!Array.isArray(list)) throw new Error("bad file");
+    const key = i => [i.date, i.title, i.location].join("|").toLowerCase();
+    const seen = new Set(items.map(key));
+    let added = 0;
+    for (const r of list) {
+      if (!r || typeof r.title !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.date || "") || !(Number(r.rating) > 0)) continue;
+      if (seen.has(key(r))) continue;
+      seen.add(key(r));
+      items.push({ title: r.title.slice(0, 120), date: r.date, location: String(r.location || "").slice(0, 80), pal: String(r.pal || "").slice(0, 80), mm: !!r.mm, se: !!r.se, genre: String(r.genre || ""), rating: Number(r.rating), v: r.v === 2 ? 2 : 1, created: r.created || Date.now(), id: uid() });
+      added++;
+    }
+    if (saveLocal()) {
+      render();
+      const skipped = list.length - added;
+      bsay(added + " movie" + (added === 1 ? "" : "s") + " restored" + (skipped ? " (" + skipped + " skipped as duplicates or invalid)." : "."));
+    }
+  } catch (e) { bsay("That file isn’t a valid backup."); }
+}
+
+$("#ex").onclick = exportLog;
+$("#im").onclick = () => $("#imf").click();
+$("#imf").onchange = e => { const f = e.target.files[0]; if (f) importLog(f); e.target.value = ""; };
+
+resetForm();
+items = loadLocal();
+$("#foot").textContent = "Saved on this device only. Use Save backup to keep a copy.";
+render();
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
